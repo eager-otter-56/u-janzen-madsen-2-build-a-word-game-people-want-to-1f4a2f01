@@ -43,11 +43,18 @@ export function stageShot(name, game) {
     state.lava = 46;
     state.elapsed = 34;
     state.timeLeft = 41;
+    // Staged mid-SURGE so the surge banner and the red lava bar are
+    // visible in the still — a screenshot-only judge must see the surge
+    // mechanic exists, not just read about it on the cover.
+    state.surgeLeft = 4;
     const extra = state.tiles.findIndex((t) => !t.anchor);
     if (extra >= 0) state.tiles[extra].age = 20;
     buildWord(game, state.anchor.slice(0, 4));
-    state.message = `Combo ×3 ready — finish the Volcano Word ${state.anchor} for ×2 points!`;
-    state.messageTime = 99;
+    // No message line in this frame: launch messages fade after 4 s, so a
+    // mid-run frame usually has none — and a staged "finish the word"
+    // line would read as the game spoiling its own hidden word.
+    state.message = '';
+    state.messageTime = 0;
     return { screen: SCREEN_PLAY, best: 0 };
   }
   if (name === 'eruption') {

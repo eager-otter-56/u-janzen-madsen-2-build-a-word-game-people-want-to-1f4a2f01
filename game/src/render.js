@@ -1,9 +1,10 @@
 // Drawing only: the game state and the current screen in, pixels out.
 // The 1280x720 playfield is scaled to fit the window and centred. Every
-// mechanic is labelled on screen in big type — TIME, SCORE, COMBO (next
-// word), the LAVA bar ("your words push it down"), the gold-rimmed anchor
-// tiles and the hint that a Volcano Word hides in them — because a player
-// (and anyone looking at a screenshot) should read the rules at a glance.
+// mechanic is labelled on screen in big, short type — TIME, SCORE,
+// COMBO ▸ NEXT, the LAVA percentage, the gold-rimmed anchor tiles and a
+// one-line hint that a Volcano Word hides in them — because a player
+// (and anyone looking at a small screenshot) should read the state at a
+// glance. Sentences live on the cover panel, not in the play HUD.
 
 import { FIELD, FONT, MEGA_LENGTH, PALETTE } from './config.js';
 import { TILE_HEAT_AGE } from './gameState.js';
@@ -153,26 +154,27 @@ export function createRenderer(canvas) {
     context.fillRect(0, 0, FIELD.width, 108);
     text(`TIME  ${Math.ceil(state.timeLeft)}s`, 28, 52, 40, state.timeLeft <= 10 ? PALETTE.bad : PALETTE.ink, 'left');
     text(`SCORE  ${state.score}`, FIELD.width / 2, 52, 40, PALETTE.gold, 'center');
-    text(`COMBO ×${state.combo} → next word`, FIELD.width - 28, 52, 30, PALETTE.good, 'right');
+    text(`COMBO ×${state.combo} ▸ NEXT`, FIELD.width - 28, 54, 34, PALETTE.good, 'right');
 
-    // The lava bar, labelled so a still picture explains it.
-    text('LAVA', 28, 94, 26, PALETTE.lavaHot, 'left');
+    // The lava bar: one bold percentage, no sentence — a thumbnail must
+    // read it at a glance (the "words push it down" rule lives on the
+    // cover's how-to-play panel).
+    text(`LAVA ${Math.round(state.lava)}%`, 28, 96, 30, PALETTE.lavaHot, 'left');
     context.fillStyle = '#00000088';
-    roundRect(118, 70, 760, 30, 8);
+    roundRect(268, 70, 984, 30, 8);
     context.fill();
     context.fillStyle = state.surgeLeft > 0 ? PALETTE.bad : PALETTE.lava;
     if (state.lava > 0.5) {
-      roundRect(118, 70, Math.max(18, 700 * state.lava / 100), 30, 8);
+      roundRect(268, 70, Math.max(18, 950 * state.lava / 100), 30, 8);
       context.fill();
     }
-    text('words push it down!', 838, 94, 25, PALETTE.muted, 'left');
   }
 
   function drawSurgeStrip(state) {
     if (state.surgeLeft <= 0) return;
     context.fillStyle = PALETTE.bad;
     context.fillRect(0, 108, FIELD.width, 44);
-    text('⚠ MAGMA SURGE — lava rising FAST! Launch a word now!', FIELD.width / 2, 140, 27, '#ffffff', 'center');
+    text('⚠ MAGMA SURGE! LAVA ×2.6', FIELD.width / 2, 142, 30, '#ffffff', 'center', 800);
   }
 
   // ---- word building -------------------------------------------------
@@ -239,15 +241,15 @@ export function createRenderer(canvas) {
       context.stroke();
     }
     text(tile.letter, rect.x + rect.w / 2, y + 70, 56, PALETTE.tileText, 'center', 800);
-    if (hot) text('MELTING!', rect.x + rect.w / 2, y + 96, 17, PALETTE.lavaDeep, 'center');
+    if (hot) text('MELTING!', rect.x + rect.w / 2, y + 97, 19, PALETTE.lavaDeep, 'center', 900);
   }
 
   function drawRack(state, game) {
     for (let i = 0; i < state.tiles.length; i += 1) drawTile(state.tiles[i], i, state);
     const hint = game.anchorAlive()
-      ? `★ Gold tiles hide a ${state.anchor.length}-letter VOLCANO WORD — find it for ×2 points + MEGA ERUPTION!`
-      : 'The Volcano Word is broken — quick short words still push the lava down!';
-    text(hint, FIELD.width / 2, 692, 24, PALETTE.gold, 'center');
+      ? `★ GOLD TILES = VOLCANO WORD (${state.anchor.length}) — ×2 + MEGA ERUPTION!`
+      : '★ VOLCANO WORD BROKEN — SHORT WORDS STILL WORK!';
+    text(hint, FIELD.width / 2, 694, 28, PALETTE.gold, 'center', 800);
   }
 
   // ---- panels --------------------------------------------------------
@@ -273,19 +275,18 @@ export function createRenderer(canvas) {
     drawPanel(150, 84, 980, 560);
     text('LETTER VOLCANO', FIELD.width / 2, 178, 72, '#b33c00', 'center', 900);
     text('Build words. Feed the eruption. Don\'t let the lava win.', FIELD.width / 2, 224, 28, PALETTE.panelText, 'center', 600);
+    // Five short lines carry the whole ruleset — a wall of text on the
+    // cover reads as a manual, not a game.
+    text('HOW TO PLAY — one 75-second run:', FIELD.width / 2, 286, 29, PALETTE.panelText, 'center', 800);
     const lines = [
-      'HOW TO PLAY — one 75-second run:',
-      '1. TYPE or CLICK tiles to build a word of 3+ letters.',
-      '2. Press ENTER or the LAUNCH button — real words ERUPT',
-      '    for points and push the rising LAVA back down.',
-      '3. ★ Gold tiles hide one VOLCANO WORD. Find it for ×2',
-      '    points and a MEGA ERUPTION! Plain tiles MELT away',
-      '    and bubble back as new letters — use them fast!',
-      '4. Combos multiply your NEXT word. A wrong word',
-      '    breaks the combo. Lava at 100% ends the run!',
+      '1. BUILD a word from the 8 tiles — type or click',
+      '2. LAUNCH it! Words erupt and push the LAVA down',
+      '3. ★ GOLD TILES spell one VOLCANO WORD — ×2 + MEGA!',
+      '4. Plain tiles MELT away — combos boost your NEXT word',
+      '5. Lava SURGES without warning — at 100% the run ends!',
     ];
     lines.forEach((line, i) => {
-      text(line, 225, 278 + i * 34, i === 0 ? 28 : 25, PALETTE.panelText, 'left', i === 0 ? 800 : 600);
+      text(line, FIELD.width / 2, 340 + i * 42, 27, PALETTE.panelText, 'center', 600);
     });
     text(best > 0 ? `Best score so far: ${best}` : 'No runs yet — set the first best score!', FIELD.width / 2, 586, 24, '#8a6d1f', 'center');
     drawStartButton('▶  START');
@@ -293,26 +294,40 @@ export function createRenderer(canvas) {
 
   function drawOver(state, best, grade) {
     drawPanel(190, 64, 900, 592);
-    text('ERUPTION OVER!', FIELD.width / 2, 138, 58, '#b33c00', 'center', 900);
-    text(state.overReason, FIELD.width / 2, 182, 27, PALETTE.panelText, 'center', 600);
-    text(`FINAL SCORE  ${state.score}`, FIELD.width / 2, 248, 48, '#b33c00', 'center', 900);
-    text(`Grade: ${grade}      Best: ${Math.max(best, state.score)}`, FIELD.width / 2, 292, 28, PALETTE.panelText, 'center');
+    text('ERUPTION OVER!', FIELD.width / 2, 132, 54, '#b33c00', 'center', 900);
+    text(state.overReason, FIELD.width / 2, 172, 26, PALETTE.panelText, 'center', 600);
+    // The score and grade are the heroes of this screen — everything else
+    // is small print below them, so a thumbnail reads as a celebration.
+    text('FINAL SCORE', FIELD.width / 2, 224, 28, PALETTE.panelText, 'center', 800);
+    text(`${state.score}`, FIELD.width / 2, 312, 96, '#b33c00', 'center', 900);
+    text(`★ ${grade} ★`, FIELD.width / 2, 382, 54, '#b8860b', 'center', 900);
     const words = state.foundWords;
     const bestWord = words.reduce((a, b) => (b.points > (a?.points ?? -1) ? b : a), null);
+    const anchors = words.filter((w) => w.mega).length;
     text(
       words.length
-        ? `${words.length} words erupted · Best word: ${bestWord.word} (+${bestWord.points}) · Top combo ×${state.bestCombo}`
+        ? `${words.length} words · Best: ${bestWord.word} (+${bestWord.points}) · Top combo ×${state.bestCombo} · Mega ×${anchors}`
         : 'No words erupted — type a word and press ENTER!',
-      FIELD.width / 2, 336, 25, PALETTE.panelText, 'center', 600,
+      FIELD.width / 2, 424, 25, PALETTE.panelText, 'center', 600,
     );
     if (words.length) {
-      const items = words.slice(0, 10).map((w) => `${w.word} +${w.points}`);
-      text(items.slice(0, 5).join('    '), FIELD.width / 2, 380, 24, '#5a4632', 'center', 600);
-      if (items.length > 5) text(items.slice(5).join('    '), FIELD.width / 2, 414, 24, '#5a4632', 'center', 600);
-      const anchors = words.filter((w) => w.mega).length;
-      text(`Mega eruptions: ${anchors} — long words (6+ letters) halve the lava back!`, FIELD.width / 2, 452, 24, '#8a6d1f', 'center', 600);
+      // The word list as large pill badges, two centred rows at most.
+      const items = words.slice(0, 10).map((w) => ({ label: `${w.word} +${w.points}`, mega: w.mega }));
+      const rows = [items.slice(0, 5), items.slice(5)].filter((r) => r.length);
+      rows.forEach((row, rowIndex) => {
+        const widths = row.map((it) => it.label.length * 14 + 34);
+        const total = widths.reduce((a, b) => a + b, 0) + (row.length - 1) * 14;
+        let px = FIELD.width / 2 - total / 2;
+        const py = 446 + rowIndex * 54;
+        row.forEach((it, i) => {
+          context.fillStyle = it.mega ? '#f3d27a' : '#e8dcc4';
+          roundRect(px, py, widths[i], 42, 21);
+          context.fill();
+          text(it.label, px + widths[i] / 2, py + 29, 23, '#5a4632', 'center', 700);
+          px += widths[i] + 14;
+        });
+      });
     }
-    text('Press ENTER or click PLAY AGAIN to go again', FIELD.width / 2, 486, 26, PALETTE.panelText, 'center');
     drawStartButton('↻  PLAY AGAIN');
   }
 
