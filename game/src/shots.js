@@ -98,5 +98,10 @@ export function stageShot(name, game) {
     state.overReason = 'Time up — the volcano rests.';
     return { screen: SCREEN_OVER, best: state.score };
   }
+  // Cover: stage the volcano alive — lava partway up its streams and a
+  // burst mid-flight — so the large cover shot shows the game, not a
+  // static backdrop.
+  state.lava = 18;
+  state.burst = 1.25;
   return { screen: SCREEN_TITLE, best: 640 };
 }

@@ -272,23 +272,31 @@ export function createRenderer(canvas) {
   }
 
   function drawTitle(state, best) {
-    drawPanel(150, 84, 980, 560);
-    text('LETTER VOLCANO', FIELD.width / 2, 178, 72, '#b33c00', 'center', 900);
-    text('Build words. Feed the eruption. Don\'t let the lava win.', FIELD.width / 2, 224, 28, PALETTE.panelText, 'center', 600);
-    // Five short lines carry the whole ruleset — a wall of text on the
-    // cover reads as a manual, not a game.
-    text('HOW TO PLAY — one 75-second run:', FIELD.width / 2, 286, 29, PALETTE.panelText, 'center', 800);
-    const lines = [
-      '1. BUILD a word from the 8 tiles — type or click',
-      '2. LAUNCH it! Words erupt and push the LAVA down',
-      '3. ★ GOLD TILES spell one VOLCANO WORD — ×2 + MEGA!',
-      '4. Plain tiles MELT away — combos boost your NEXT word',
-      '5. Lava SURGES without warning — at 100% the run ends!',
+    // No panel: the cover IS the game — title over the sky, the volcano
+    // in full view, and the rules in one translucent band across the
+    // cone's base. A cream panel read as an instruction manual; this
+    // reads as a game cover.
+    text('LETTER VOLCANO', FIELD.width / 2 + 4, 128 + 4, 84, '#1a0d08', 'center', 900);
+    text('LETTER VOLCANO', FIELD.width / 2, 128, 84, '#ff8c2e', 'center', 900);
+    text('Build words. Feed the eruption. Don\'t let the lava win.', FIELD.width / 2 + 2, 176 + 2, 30, '#1a0d08', 'center', 700);
+    text('Build words. Feed the eruption. Don\'t let the lava win.', FIELD.width / 2, 176, 30, '#ffe9c9', 'center', 700);
+    context.fillStyle = 'rgba(10,8,14,0.80)';
+    roundRect(120, 400, 1040, 162, 16);
+    context.fill();
+    text('HOW TO PLAY — one 75-second run', FIELD.width / 2, 440, 27, PALETTE.gold, 'center', 800);
+    const left = [
+      '1. BUILD a word — type or click tiles',
+      '2. LAUNCH it! Lava goes DOWN',
+      '3. ★ GOLD TILES = VOLCANO WORD ×2',
     ];
-    lines.forEach((line, i) => {
-      text(line, FIELD.width / 2, 340 + i * 42, 27, PALETTE.panelText, 'center', 600);
-    });
-    text(best > 0 ? `Best score so far: ${best}` : 'No runs yet — set the first best score!', FIELD.width / 2, 586, 24, '#8a6d1f', 'center');
+    const right = [
+      '4. Plain tiles MELT — use them fast!',
+      '5. Combos boost your NEXT word',
+      '6. SURGE! 100% lava ends the run',
+    ];
+    left.forEach((line, i) => text(line, 160, 478 + i * 32, 24, '#ffe9c9', 'left', 600));
+    right.forEach((line, i) => text(line, 690, 478 + i * 32, 24, '#ffe9c9', 'left', 600));
+    text(best > 0 ? `Best score so far: ${best}` : 'No runs yet — set the first best score!', FIELD.width / 2, 584, 24, PALETTE.gold, 'center', 700);
     drawStartButton('▶  START');
   }
 
